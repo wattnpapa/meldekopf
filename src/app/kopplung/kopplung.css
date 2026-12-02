@@ -96,6 +96,10 @@ dialog.kopplung-dialog .kopplung-netz dd[data-erreicht="ja"] { color: var(--gut)
 dialog.kopplung-dialog .kopplung-netz dd[data-erreicht="nein"] { color: var(--alarm); font-weight: 600; }
 dialog.kopplung-dialog .kopplung-netz .kopplung-netz-warnung { grid-column: 1 / -1; font-weight: 600; }
 
+/* Adresse freigeben: Hinweis und Knopf unter den Adressen, nur wenn der Browser die Adresse verbirgt. */
+dialog.kopplung-dialog .kopplung-freigabe { display: flex; flex-direction: column; align-items: center; gap: var(--r-2); max-width: 34rem; }
+dialog.kopplung-dialog .kopplung-freigabe p { margin: 0; }
+
 @media print {
   .kopplung-leiste { display: none !important; }
 }

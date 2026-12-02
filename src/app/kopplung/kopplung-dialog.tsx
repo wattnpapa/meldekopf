@@ -15,6 +15,7 @@ import QRCode from "qrcode";
 import { useModalesOverlay } from "@bos/oberflaeche/modal-overlay";
 import { QrScannerWeb } from "../eingang/qr-scanner-web";
 import { istNativ, qrScannen } from "../nativ";
+import { adressenVerborgen, freigabeMoeglich, mitFreigabe } from "./adresse-freigabe";
 import { kopplungAntwortAnnehmen, kopplungDialogSchliessen, kopplungStarten } from "./kopplung";
 import { useKopplung } from "./kopplung-leiste";
 import { kopplungsLink, type KopplungsNetz } from "./zustand";
@@ -33,8 +34,18 @@ export default function KopplungDialog() {
   const [scannt, setScannt] = useState(false);
   const [scanFehler, setScanFehler] = useState("");
   const [angenommen, setAngenommen] = useState(false);
+  /** Adresse freigeben: `laeuft` während Freigabe und neuer Code entstehen, `erteilt` danach. */
+  const [freigabe, setFreigabe] = useState<"" | "laeuft" | "erteilt">("");
+  const [freigabeFehler, setFreigabeFehler] = useState("");
   const code = d?.code ?? "";
   const art = d?.art;
+  const offen = !!d;
+
+  useEffect(() => {
+    if (offen) return;
+    setFreigabe("");
+    setFreigabeFehler("");
+  }, [offen]);
 
   useEffect(() => {
     let aktiv = true;
@@ -80,6 +91,21 @@ export default function KopplungDialog() {
     }
   }
 
+  async function adresseFreigeben() {
+    const sammlung = z.einsatzId;
+    if (!sammlung || freigabe === "laeuft") return;
+    setFreigabeFehler("");
+    setFreigabe("laeuft");
+    try {
+      // Die Aufnahme läuft, bis der neue Code samt Türen steht: Safari nennt die Adresse nur so lange.
+      await mitFreigabe(() => kopplungStarten(sammlung));
+      setFreigabe("erteilt");
+    } catch (e) {
+      setFreigabe("");
+      setFreigabeFehler(fehlerSatz(e));
+    }
+  }
+
   if (!d) return null;
   if (scannt) {
     return (
@@ -91,7 +117,7 @@ export default function KopplungDialog() {
       />
     );
   }
-  return <Rahmen dialogRef={dialogRef} art={d.art} selbst={d.selbst} netz={d.netz} fehler={d.fehler} bild={bild} code={code} angenommen={angenommen} scanFehler={scanFehler} onAntwortScannen={() => void antwortScannen()} onNeu={z.einsatzId ? () => void kopplungStarten(z.einsatzId!) : undefined} />;
+  return <Rahmen dialogRef={dialogRef} art={d.art} selbst={d.selbst} netz={d.netz} fehler={d.fehler} bild={bild} code={code} angenommen={angenommen} scanFehler={scanFehler} freigabe={freigabe} freigabeFehler={freigabeFehler} onAdresseFreigeben={() => void adresseFreigeben()} onAntwortScannen={() => void antwortScannen()} onNeu={z.einsatzId ? () => void kopplungStarten(z.einsatzId!) : undefined} />;
 }
 
 /** Eine Adresse, wie sie jemand am Gerät vergleichen kann; ein Name auf `.local` heißt, der Browser verbirgt sie. */
@@ -141,7 +167,9 @@ function Netz({ netz, angebot }: { netz: KopplungsNetz; angebot: boolean }) {
             <dd data-erreicht={netz.erreichbar ? "ja" : "nein"}>
               {netz.erreichbar
                 ? `ja, das erste Gerät antwortet${klopfer > 0 ? ` (${klopfer} von ${soll} Klopfern${netz.dauerMs != null ? `, ${Math.round(netz.dauerMs / 1000)} s` : ""}${netz.jeKlopfer ? `, je Klopfer ${netz.jeKlopfer}` : ""})` : ""}`
-                : "nein, das erste Gerät antwortet nicht. Die Geräte sind nicht im selben Netz, oder das WLAN lässt Geräte nicht miteinander sprechen (Gäste-WLAN)."}
+                : netz.andere && adressenVerborgen(netz.andere)
+                  ? "nein, das erste Gerät antwortet nicht. Sein Browser verbirgt seine Adresse, und das WLAN gibt sie nicht heraus. Am ersten Gerät „Adresse freigeben…“ tippen und den neuen Code hier scannen."
+                  : "nein, das erste Gerät antwortet nicht. Die Geräte sind nicht im selben Netz, oder das WLAN lässt Geräte nicht miteinander sprechen (Gäste-WLAN)."}
             </dd>
           </>
         )
@@ -150,6 +178,33 @@ function Netz({ netz, angebot }: { netz: KopplungsNetz; angebot: boolean }) {
         <dd className="fehler kopplung-netz-warnung">Die Adressen liegen in verschiedenen Netzen. Beide Geräte ins selbe WLAN oder in denselben Hotspot bringen.</dd>
       )}
     </dl>
+  );
+}
+
+/**
+ * Der Browser verbirgt die Adresse dieses Geräts, und das zweite Gerät hat noch nicht angeklopft: das Angebot, sie mit
+ * einer kurzen Kamera- oder Mikrofonfreigabe in den Code zu bringen (adresse-freigabe.ts).
+ */
+function AdresseFreigeben(props: { freigabe: "" | "laeuft" | "erteilt"; fehler: string; onFreigeben: () => void }) {
+  if (props.freigabe === "erteilt") {
+    return (
+      <p className="hinweis kopplung-freigabe">
+        Der Browser verbirgt die Adresse trotz Freigabe. Bitte am zweiten Gerät den Antwort-Code nutzen: hier „Antwort scannen…“.
+      </p>
+    );
+  }
+  return (
+    <div className="kopplung-freigabe">
+      <p className="hinweis">
+        Meldet das zweite Gerät „antwortet nicht“? Der Browser verbirgt die Adresse dieses Geräts, und viele WLANs geben
+        den Ersatznamen nicht weiter. Mit einer Freigabe für Kamera oder Mikrofon schreibt er die Adresse in den Code.
+        Kamera oder Mikrofon laufen dafür nur wenige Sekunden, aufgezeichnet wird nichts. Danach den neuen Code scannen.
+      </p>
+      {props.fehler && <p className="fehler" role="alert">{props.fehler}</p>}
+      <button type="button" onClick={props.onFreigeben} disabled={props.freigabe === "laeuft"}>
+        {props.freigabe === "laeuft" ? "Neuer Code wird vorbereitet …" : "Adresse freigeben…"}
+      </button>
+    </div>
   );
 }
 
@@ -165,6 +220,9 @@ function Rahmen(props: {
   code: string;
   angenommen: boolean;
   scanFehler: string;
+  freigabe?: "" | "laeuft" | "erteilt";
+  freigabeFehler?: string;
+  onAdresseFreigeben?: () => void;
   onAntwortScannen: () => void;
   onNeu?: () => void;
 }) {
@@ -215,6 +273,9 @@ function Rahmen(props: {
         </p>
       )}
       {props.netz && <Netz netz={props.netz} angebot={angebot} />}
+      {angebot && !props.fehler && !props.angenommen && props.bild && props.netz && adressenVerborgen(props.netz.eigene) && !(props.netz.klopfer ?? 0) && props.onAdresseFreigeben && freigabeMoeglich() && (
+        <AdresseFreigeben freigabe={props.freigabe ?? ""} fehler={props.freigabeFehler ?? ""} onFreigeben={props.onAdresseFreigeben} />
+      )}
       {props.scanFehler && <p className="fehler" role="alert">{props.scanFehler}</p>}
       <div className="aktionen">
         {angebot && !props.fehler && !props.angenommen && (

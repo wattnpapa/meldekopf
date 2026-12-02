@@ -26,6 +26,8 @@ export interface Aenderung {
  * Monat mit Einträgen braucht einen Satz (Test in fusszeile.test.tsx).
  */
 export const MONATE: Readonly<Record<string, string>> = {
+  "2026-12":
+    "Die Kopplung findet das erste Gerät jetzt auch in WLANs, die den Namen verbergen, den der Browser statt der Adresse nennt.",
   "2026-11":
     "Die Einsatz-Sammlung ist ganz aus dem Erfassungsbogen herübergekommen und liest auch dessen neue Bögen. Dazu die Tafel für den Fernseher im Führungsfahrzeug, Sammlungen nachträglich als Übung führen, Einzelpersonen wie Fachberater, orange und graue Zeichen für Gerät von Partnern, die Kopplung von bis zu fünf Telefonen an einen Rechner im lokalen Netz ohne Internet, eine Einsatzansicht für breite Bildschirme und ein Scanner, der neben den Bögen die Kennzeichen liest, um Fahrzeuge als rausgefahren oder zurück zu vermerken. Die Zuordnung zu Zügen entfällt.",
   "2026-10":
@@ -33,6 +35,13 @@ export const MONATE: Readonly<Record<string, string>> = {
 };
 
 export const AENDERUNGEN: readonly Aenderung[] = [
+  {
+    datum: "2026-12-02",
+    punkte: [
+      "Kopplung: Steht am ersten Gerät „vom Browser verborgen“, gibt es dort jetzt „Adresse freigeben…“. Nach einer kurzen Freigabe für Kamera oder Mikrofon steht die Adresse des Geräts im neuen Code, und das zweite Gerät findet es auch in WLANs, in denen es vorher „antwortet nicht“ meldete. Aufgezeichnet wird dabei nichts.",
+      "Kopplung: Meldet das zweite Gerät „antwortet nicht“, obwohl das erste seine Adresse verbirgt, sagt es jetzt, dass am ersten Gerät „Adresse freigeben…“ hilft.",
+    ],
+  },
   {
     datum: "2026-11-26",
     punkte: [

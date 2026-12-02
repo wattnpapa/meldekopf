@@ -603,6 +603,24 @@ sequenceDiagram
   Liegen zwei sichtbare IPv4-Adressen in verschiedenen Netzen (die ersten drei
   Stellen), warnt das zweite Gerät. Die Adressen werden nur angezeigt, nicht
   gespeichert; sie standen schon bisher im Code.
+- **Adresse freigeben (seit 2026-12-02, Gerätetest Mac mit Chrome, iPhone
+  mit Safari, gleiches WLAN).** Beide Geräte nannten nur den Zufallsnamen,
+  am ersten kam kein Klopfer an: Das WLAN gab den Namen per mDNS nicht
+  heraus. Verbirgt der Browser die Adresse des ersten Geräts und hat noch
+  niemand angeklopft, bietet dessen Dialog „Adresse freigeben…“ an
+  (`kopplung/adresse-freigabe.ts`). Die Seite fordert die Kamera an,
+  ersatzweise das Mikrofon, baut das Angebot neu auf und schließt die
+  Aufnahme, sobald der neue Code samt Türen steht. Chromium nennt mit einer
+  Freigabe die IP-Adresse, auch ohne Neuladen (im Prüfstand gemessen, Kamera
+  wie Mikrofon). Safari nennt sie nur während einer laufenden Aufnahme, darum
+  bleibt sie bis zum fertigen Code offen. Das zweite Gerät klopft dann an
+  die IP-Adresse und muss nichts auflösen; seine eigene darf verborgen
+  bleiben, das erste lernt sie aus dem ersten Paket. Aufgezeichnet wird
+  nichts. Verbirgt der Browser die Adresse trotz Freigabe, verweist der
+  Dialog auf den Antwort-Code. Am zweiten Gerät sagt „Erreichbar: nein“ in
+  diesem Fall, dass am ersten freizugeben ist. In der Desktop-App erlaubt
+  die Berechtigungsprüfung die Kamera ohnehin, dort steht die IP-Adresse
+  schon im ersten Code.
 - Beim ersten Koppeln ruft das zweite Gerät erst nach dem Klopf-Durchgang an,
   dann 30 Sekunden lang alle halbe Sekunde. Vorher liefen die Anrufe neben dem
   Anklopfen her und waren in einem langsamen Netz verbraucht, bevor das erste
@@ -1429,7 +1447,7 @@ das `@bos/meldekopf` in voller Breite nutzt; S1-Control das dritte.
 | Kopplung nur im Prüfstand erprobt (zwei Profile eines Chromium, lokale Schleife) | Gerätetest offen: Chrome auf Android gegen Chrome und Edge am Rechner, Safari auf iOS, Firefox; installierte PWA gegen Browser-Tab. Offen ist vor allem, ob die Browser einander im jeweiligen Netz finden: Ohne erteilte Kamerafreigabe nennen sie statt der IP-Adresse einen Namen im lokalen Netz (mDNS), den das andere Gerät auflösen muss. Rückfallebene bleibt die Einsatz-Datei. |
 | WLAN trennt die Geräte voneinander (Gäste-Netz, „Client Isolation") | Dann kommt keine Verbindung zustande; der Dialog sagt es. Hotspot des Telefons oder das WLAN des Fahrzeugs nehmen. Im Hotspot eines iPhones ist der Weg zwischen Telefon und Gast ebenfalls ungeprüft. |
 | Wiederverbinden nach dem Schlaf nur im Prüfstand erprobt (Chromium 158, Abriss per Haken, wartende Verbindung bis 20 Minuten gehalten) | Gerätetest offen. Drei Annahmen tragen es: Das eingefrorene Telefon behält seine Seite (kein verworfener Tab); die wartenden Ports des Rechners bleiben über Stunden offen; der Browser nimmt eine Antwort mit eingesetzten Kennwörtern an (sonst ein Versuch je Platz). Safari und Firefox ungeprüft. Fällt eine weg, bleibt die Leiste „getrennt“ und „Neu koppeln…“. |
-| Das Koppeln mit einem Scan hängt an Eigenheiten des Browsers | Drei Annahmen, nur in Chromium 158 geprüft: Beide Browser nehmen vorgegebene Verbindungskennwörter an (wird vor dem Zeigen des Codes probiert); eine wartende Verbindung ohne Gegenstelle beantwortet das Anklopfen; `getStats` nennt je Klopfer ein Kandidatenpaar mit `lastPacketReceivedTimestamp`. Fällt eine weg, bleibt der Antwort-Code zum Scannen, und der braucht am ersten Gerät Kamera oder Handscanner. Firefox als erstes Gerät geht einen eigenen Weg (Sammeltür, Kap. 6.6), im Prüfstand geprüft; Firefox als zweites Gerät gegen Chrome oder Safari braucht den Antwort-Code. Gerätetest 2026-11-26 mit dem iPhone (Safari) als zweitem Gerät: an Chrome in 6 Sekunden verbunden, an Firefox mit Klopfen der Reihe nach in Minuten (darum das Zählklopfen, am Gerät noch nicht bestätigt), an Safari als erstem Gerät gar nicht (Ursache offen). In anderen Netzen ungeprüft; dort kann das Anklopfen auch länger dauern als im Prüfstand, und das zweite Gerät muss den verborgenen Namen des ersten im Netz auflösen können (mDNS). Firefox ist in den Verhaltenstests der CI nicht dabei. |
+| Das Koppeln mit einem Scan hängt an Eigenheiten des Browsers | Drei Annahmen, nur in Chromium 158 geprüft: Beide Browser nehmen vorgegebene Verbindungskennwörter an (wird vor dem Zeigen des Codes probiert); eine wartende Verbindung ohne Gegenstelle beantwortet das Anklopfen; `getStats` nennt je Klopfer ein Kandidatenpaar mit `lastPacketReceivedTimestamp`. Fällt eine weg, bleibt der Antwort-Code zum Scannen, und der braucht am ersten Gerät Kamera oder Handscanner. Firefox als erstes Gerät geht einen eigenen Weg (Sammeltür, Kap. 6.6), im Prüfstand geprüft; Firefox als zweites Gerät gegen Chrome oder Safari braucht den Antwort-Code. Gerätetest 2026-11-26 mit dem iPhone (Safari) als zweitem Gerät: an Chrome in 6 Sekunden verbunden, an Firefox mit Klopfen der Reihe nach in Minuten (darum das Zählklopfen, am Gerät noch nicht bestätigt), an Safari als erstem Gerät gar nicht (Ursache offen). Gerätetest 2026-12-02 in einem anderen WLAN: Mac (Chrome) als erstes, iPhone (Safari) als zweites Gerät, kein Klopfer kam an, weil das WLAN den verborgenen Namen nicht auflöste (mDNS). Seither bietet das erste Gerät „Adresse freigeben…“ an (Kap. 6.6); am Gerät noch nicht bestätigt. Dort kann das Anklopfen auch länger dauern als im Prüfstand. Firefox ist in den Verhaltenstests der CI nicht dabei. |
 | Gemerkte Kopplung trägt, solange eine der beiden Seiten offen geblieben ist | Über Tage ungeprüft: ob wartende Verbindungen so lange leben (gemessen 20 Minuten), ob die des Telefons den Schlaf überstehen, in dem der Rechner neu lädt. Laden beide neu, bevor sie sich wiedergefunden haben, zeigt der Rechner „Neu koppeln…“, und es kostet einen Scan. Safari legt ein Zertifikat womöglich nicht in IndexedDB ab; dann bleibt die Kopplung eine des Arbeitsspeichers. |
 | Schläft der Rechner statt des Telefons | Das Telefon ruft weiter an; ob die wartenden Verbindungen des Rechners den Ruhezustand überstehen, ist ungeprüft. Den Rechner als erstes Gerät nehmen und wach lassen. |
 | Zwei Geräte vergeben in derselben Minute Nummern oder ihre Uhren gehen verschieden | Die Nummern folgen der Empfangszeit; der Abgleich ändert dann Nummern und hinterlässt den Nummern-Hinweis. Uhren vor dem Koppeln vergleichen. |
