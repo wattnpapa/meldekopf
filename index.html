@@ -567,6 +567,20 @@
     footer.seite .fuss-gruppe button.link.gefahr { text-decoration-color: var(--alarm); }
     @media (hover: hover) { footer.seite .fuss-gruppe button.link.gefahr:hover { color: var(--alarm); } }
     .fuss-marke { margin: 0; color: var(--text-2); }
+    /* Buy-Me-a-Coffee-Badge (fusszeile.tsx): gelbe Plakette in reinem CSS,
+       kein Bild von außen. Nachts gedämpft, damit sie nicht blendet. */
+    footer.seite .fuss-gruppe a.kaffee-badge {
+      align-self: flex-start; gap: 6px; margin-top: var(--r-2);
+      padding: 0 12px; border-radius: 999px;
+      background: #ffdd00; color: #000; font-weight: 600;
+      text-decoration: none; border: var(--strich) solid #000;
+    }
+    @media (hover: hover) {
+      footer.seite .fuss-gruppe a.kaffee-badge:hover { color: #000; background: #ffe94d; }
+    }
+    :is(.dunkel-modus, .nacht-modus) footer.seite .fuss-gruppe a.kaffee-badge {
+      background: transparent; color: var(--text); border-color: var(--linie-stark);
+    }
     /* „Was ist neu" (aenderungen.ts): Datum als Zwischenzeile, Punkte als knappe Liste.
        Herkunft: index.html des Erfassungsbogens. */
     dialog.aenderungen .aenderungen-monat { margin: 12px 0 4px; }

@@ -27,6 +27,9 @@ export const ERFASSUNGSBOGEN_URL = "https://erfassungsbogen.app/";
 /** Quellcode, Releases, Fehlermeldungen. */
 export const REPO_URL = "https://github.com/wattnpapa/meldekopf";
 
+/** Unterstützung für den Autor (Fußzeile, README). Nur ein Link, kein Fremd-Inhalt. */
+export const KAFFEE_URL = "https://buymeacoffee.com/wattnpapa";
+
 /**
  * GoatCounter-Site dieser App. Eigene Site, nicht die des Erfassungsbogens:
  * zwei Produkte, zwei Zählungen. Der Host steht als einziger Fremd-Host in

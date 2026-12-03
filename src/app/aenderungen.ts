@@ -36,6 +36,12 @@ export const MONATE: Readonly<Record<string, string>> = {
 
 export const AENDERUNGEN: readonly Aenderung[] = [
   {
+    datum: "2026-12-03",
+    punkte: [
+      "In der Fußzeile steht unter „Projekt“ jetzt ein Link „Buy Me a Coffee“, über den man die Entwicklung unterstützen kann.",
+    ],
+  },
+  {
     datum: "2026-12-02",
     punkte: [
       "Kopplung: Steht am ersten Gerät „vom Browser verborgen“, gibt es dort jetzt „Adresse freigeben…“. Nach einer kurzen Freigabe für Kamera oder Mikrofon steht die Adresse des Geräts im neuen Code, und das zweite Gerät findet es auch in WLANs, in denen es vorher „antwortet nicht“ meldete. Aufgezeichnet wird dabei nichts.",

@@ -15,7 +15,7 @@
  */
 
 import { Fragment, useRef, useState, type ChangeEvent, type ReactNode, type RefObject } from "react";
-import { ERFASSUNGSBOGEN_URL, REPO_URL } from "./adressen";
+import { ERFASSUNGSBOGEN_URL, KAFFEE_URL, REPO_URL } from "./adressen";
 import { AnzeigeSchalter } from "@bos/oberflaeche/anzeige-schalter";
 import { nutzungsKanal, statistikAbgewaehlt, statistikAbwaehlen } from "./statistik";
 import { WERKZEUGE, WERKZEUGE_TITEL } from "./werkzeuge";
@@ -175,6 +175,11 @@ export function Fusszeile() {
           <a href={ERFASSUNGSBOGEN_URL} target="_blank" rel="noopener noreferrer">Erfassungsbogen</a>
           <a href={`mailto:${KONTAKT}`}>Kontakt</a>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Open Source auf GitHub</a>
+          {/* Badge in reinem CSS statt Bild von shields.io: kein Fremd-Host in
+              der CSP, und offline steht er genauso da. */}
+          <a className="kaffee-badge" href={KAFFEE_URL} target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">☕</span> Buy Me a Coffee
+          </a>
         </nav>
         <div className="fuss-gruppe">
           <span className="fuss-titel">Ansicht</span>
