@@ -36,8 +36,13 @@ const UHR_SCHLUESSEL = "eeb.uhr.v1";
  * DIESEM Gerät im Cache liegt, nicht auf dem Herkunftsgerät der Sicherung; bleibt beim Einspielen beim Gerät (R14-O2).
  */
 export const ZUSATZ_STAND_SCHLUESSEL = "eeb.offline-zusatz.v1";
+/**
+ * Automatischer Druck (autodruck/einstellung.ts, `AUTODRUCK_SCHLUESSEL`): gilt dem Drucker an DIESEM Gerät. Eine
+ * eingespielte Sicherung darf weder hier das Drucken einschalten noch die Liste der schon gedruckten Einheiten ersetzen.
+ */
+const AUTODRUCK_SCHLUESSEL = "eeb.autodruck.v1";
 /** Schlüssel, die zum Gerät gehören und beim Einspielen weder gelöscht noch aus der Datei übernommen werden. */
-const BEIM_GERAET: ReadonlySet<string> = new Set([UHR_SCHLUESSEL, ZUSATZ_STAND_SCHLUESSEL]);
+const BEIM_GERAET: ReadonlySet<string> = new Set([UHR_SCHLUESSEL, ZUSATZ_STAND_SCHLUESSEL, AUTODRUCK_SCHLUESSEL]);
 
 export interface Sicherung {
   format: typeof FORMAT;

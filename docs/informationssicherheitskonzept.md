@@ -370,8 +370,12 @@ Der Electron-Hauptprozess (`electron/main.js`, aus dem Erfassungsbogen
 übernommen, Commit `f2b77f1`) ist gehärtet:
 
 - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` — der
-  Renderer hat keinen Zugriff auf Node.js- oder Electron-APIs; es gibt kein
-  Preload-Skript.
+  Renderer hat keinen Zugriff auf Node.js- oder Electron-APIs. Einziges
+  Preload-Skript ist seit 2026-12-04 die Druckbrücke des automatischen Drucks
+  (`electron/preload.cjs`): zwei Aufrufe, Drucker nennen und ein PDF drucken.
+  Der Hauptprozess nimmt sie nur aus der eigenen App an, prüft Größe und
+  PDF-Kennung, legt das PDF für die Dauer des Drucks im Temp-Ordner ab
+  (nur für das eigene Konto lesbar) und löscht es danach.
 - **Minimale Rechtevergabe:** Der Permission-Handler erlaubt ausschließlich
   `media` (Kamera, seit Phase 3 für den QR-Scan, seit 2026-11-25 auch für das Tor) und Zwischenablage
   (`clipboard-read`, `clipboard-sanitized-write`); alles andere wird
@@ -667,7 +671,7 @@ dieses Dokuments.
 | Eingabevalidierung / Schutz vor Injection | Erfüllt (Ausgabewege) | CSV-Formel-Abwehr, XLSX-Escaping (5.4) |
 | Robustheit gegenüber fehlerhaften/böswilligen Eingabedaten | Erfüllt | QR-Payload über `inflateRawBegrenzt` (`MAX_ENTPACKT = 4 MiB`, `src/app/hilfen.ts`, als `browserKompressor` in allen Eingängen); PDF-Ströme mit Deckel 32 MiB je Strom und 64 MiB je PDF, Bilder höchstens 2000 × 2000 Punkte (`@bos/eeb-satz` `pdf-stroeme`, `pdf-bilder`, seit `42ddbea`/`c937411`; im Erfassungsbogen ohne diesen Deckel); Word-Bogen höchstens 25 MiB, `document.xml` entpackt höchstens 8 MiB (5.4a); `sicherungParsen` prüft Format und Version; `einsaetze-lesen.ts`, `bogen-pruefung.ts`, `eingang/unlesbar.ts` prüfen beim Lesen und legen Unlesbares beiseite |
 | Fangnetz bei Abstürzen der Ansicht | Erfüllt | Fehlerfänger aus `@bos/oberflaeche` mit Sichern und Löschen |
-| Kontextisolation bei hybriden Apps | Erfüllt | `contextIsolation`, `sandbox`, kein Preload; Lagemonitor-Fenster gleich gehärtet |
+| Kontextisolation bei hybriden Apps | Erfüllt | `contextIsolation`, `sandbox`; einziges Preload ist die Druckbrücke mit zwei geprüften Aufrufen (5.1); Lagemonitor-Fenster gleich gehärtet |
 
 ### 6.3 CON.8 Software-Entwicklung / Kryptokonzept
 

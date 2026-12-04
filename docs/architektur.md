@@ -212,7 +212,8 @@ flowchart LR
 | `@bos/vokabulare`, `@bos/taktische-zeichen` | Nachschlagetabellen, Zeichenauflösung. | vorhanden |
 | `@bos/eeb-satz` (<https://github.com/wattnpapa/bos-eeb-satz>) | Was beide Apps ausgeben und keine Oberfläche ist: pdfmake-Dokumentdefinition (Einzel- und Sammel-PDF, Lageblatt), CSV-Schreiber, XLSX-Schreiber, Oldenburg-Spalten, QR-Gruppierung mehrteiliger Bögen, PDF-Bild-Leser. | neu, aus `pdf-dokument.ts` (2.258), `bogen-csv.ts` (423), `einsatz-csv.ts` (290), `oldenburg-xlsx.ts` (615), `xlsx.ts` (319), `csv.ts` (51), `qr-boegen.ts` (48), `pdf-bilder.ts`, `pdf-stroeme.ts`, `pdf-qr.ts`. **Ist-Stand Phase 1:** erste Stufe `csv`, `xlsx`, `pdf-stroeme`, `pdf-bilder`, `taktische-zeichen-bogen`, `uebung-wasserzeichen`; der Rest hängt im Erfassungsbogen an App-Modulen (ADR-005, Nachtrag) |
 | `@bos/oberflaeche` (<https://github.com/wattnpapa/bos-oberflaeche>) | Was beide Apps zeigen: Design-Token (CSS), Dialogschicht, Modal-Overlay, Kopfnavigation, Anzeigemodi, Organisationsfarben, Tipp-Schutz, Schriftstufen, Tastatur-Erkennung, Quittungen, Feld-Bausteine. **Darf React und DOM**, aber keine Fachlogik und keine Persistenz außer den eigenen Anzeige-Schlüsseln. | neu, aus `dialoge.tsx` (487), `modal-overlay.ts` (259), `kopfnav.ts`/`kopfnav-ui.tsx` (338), `anzeige-modus.ts`/`anzeige-schalter.tsx` (383), `org-farben.ts` (358), `tipp-schutz.ts` (288), `schrift-stufe.ts`, `tastatur.ts`, `daumen-quittung.tsx`, `schritte/bausteine.tsx` (742, Auswahl). **Ist-Stand Phase 1:** vollständig nach Abschnitt C der Übernahme-Doku, dazu `zahl-eingabe` und `stil/token.css` |
-| Electron-Hülle | Fenster, Auto-Update, Berechtigungen, Lagemonitor-Fenster. | `electron/main.js` |
+| Electron-Hülle | Fenster, Auto-Update, Berechtigungen, Lagemonitor-Fenster; seit 2026-12-04 die Druckbrücke für den automatischen Druck (stiller Druck eines PDFs auf einen gewählten Drucker). | `electron/main.js`, `electron/preload.cjs` |
+| Automatischer Druck | Erkennt neu eingetroffene Einheiten am Stand der Sammlungen, erzeugt den Einzelbogen und gibt ihn über die Hülle auf den Drucker (Electron: Druckbrücke; Browser: unsichtbarer PDF-Rahmen). Lädt erst, wenn eingeschaltet oder der Schalter sichtbar wird. | `src/app/autodruck/` |
 | Capacitor-Hülle | Android-Projekt; iOS folgt. | `android/`, `capacitor.config.json` |
 | Statische Seiten | Anleitung, Datenschutz, Impressum; weniger als beim Erfassungsbogen (keine Organisations-Landingpages). | `public/` (Auswahl) |
 
@@ -922,6 +923,7 @@ Erfassungsbogen** (ADR-007), damit Datensicherung und Einsatz-Datei ohne
 | `eeb.nummernhinweis.v1` | Hinweis auf geänderte Meldungsnummern je Sammlung, bis zum nächsten Lageblatt | `weitergabe/nummern-hinweis.ts` |
 | `eeb.sicherung.stand.v1` | Zahl der Sammlungen und Meldungen bei der letzten Datensicherung | `sicherung.ts` |
 | `eeb.schnellOrganisation.v1` | Zuletzt gewählte Organisation der Schnellerfassung (nur die Zahl) | `schnell-organisation.ts` |
+| `eeb.autodruck.v1` | Automatischer Druck: an oder aus, Name des gewählten Druckers, Kennungen der Einheiten, deren Bogen erledigt ist (Sammlung und Einheitsschlüssel, keine Personennamen). Gerätewert: bleibt beim Einspielen einer Sicherung beim Gerät, fällt mit „Alle Daten löschen“; Kennungen gelöschter Sammlungen räumt jeder Druck aus. Neu im Meldekopf (2026-12-04) | `autodruck/einstellung.ts`, `sicherung.ts` |
 | `eeb.einheiten-tabelle-alle-spalten` | Tabelle mit allen Spalten oder nur Kernspalten (Gerätewert) | `einsaetze-ui.tsx` |
 | `sessionStorage`: `eeb.import-laeuft.v1`, `eeb.karte-offen.v1`, `eeb.ansicht-stelle.v1`, `eeb.einsatz.rueckweg`, `eeb.funkruf.merker.<Index>`, `eeb.abgleich.fortsetzen` | Unterbrochener Import; offene Einheitenkarten (Kennungen); Bildlaufstelle; Rückweg nach „Einsatz bearbeiten“; ausgeschaltete Funkrufnamen je Fahrzeug, 15 Minuten; Merker nach dem Fensterabgleich | `eingang/import-unterbrochen.ts`, `einsaetze-ui.tsx`, `ansicht-stelle.ts`, `einsatz-notweg.ts`, `schnellerfassung/fahrzeuge.tsx`, `fenster-abgleich.tsx` |
 | `sessionStorage`: `eeb.fassung.veraltet`, `eeb.fassung.neu-gestartet`, `eeb.lagemonitor.nach-neuladen` | Fassung, für die das Fenster schon einmal wegen „veraltet“ neu geladen hat (Schutz gegen eine Schleife); Merker, dass das Hauptfenster von selbst neu gestartet ist (für die Erklärung danach, seit 2026-11-17); Stufe und Vollbild des Lagemonitors über das selbsttätige Neuladen nach einer neuen Fassung, einmal. Neu im Meldekopf (2026-11-13) | `aktualisierung.tsx`, `lagemonitor-ui.tsx` |
@@ -1001,6 +1003,21 @@ hält fremde Personendaten vieler Einheiten über Tage. Seit Phase 2 liegen
 [informationssicherheitskonzept.md](informationssicherheitskonzept.md) und
 [datenschutz-folgenabschaetzung.md](datenschutz-folgenabschaetzung.md) vor,
 zugeschnitten aus den Vorlagen des Erfassungsbogens (`441811c`).
+
+Abweichung vom Erfassungsbogen seit 2026-12-04: Die Electron-Hülle hat ein
+Preload (`electron/preload.cjs`), die Druckbrücke des automatischen Drucks.
+Sie legt im Renderer genau zwei Aufrufe an, `drucker()` (Namen der
+eingerichteten Drucker) und `drucken(PDF, Drucker)`. Der Hauptprozess nimmt
+sie nur aus der eigenen App an (`file://` bzw. Dev-Server), prüft Größe
+(höchstens 40 MiB) und PDF-Kennung und druckt über ein unsichtbares,
+ebenso gehärtetes Fenster ohne Preload. Dafür liegt das PDF für die Dauer
+des Drucks im Temp-Ordner des Systems (`meldekopf-druck-<Zufall>.pdf`, nur
+für das eigene Konto lesbar) und wird danach gelöscht; es enthält die
+Angaben des Bogens samt Namen. Kontextisolation, Sandbox und der Verzicht
+auf Node im Renderer bleiben. Es entsteht keine Netzverbindung der App; ein
+Netzwerkdrucker wird vom Drucksystem des Rechners angesprochen. Ein
+Ausdruck ist Papier mit Personendaten außerhalb der App: Die Frist dafür
+regelt die Organisation (DSFA, M4).
 
 Entschieden 2026-10-25: Der Meldekopf signiert ohne Absenderkarte
 (`qrErzeugen`, `bogenVollUrl` in `hilfen.ts`). Vorher reiste eine hinterlegte

@@ -1269,6 +1269,8 @@ export function EinsatzDetail(props: {
    * gezeigt direkt unter deren Knöpfen statt am Seitenende (Audit Runde 5, R5-L4).
    */
   ausgabeQuittung?: string | null;
+  /** Schalter und Stand des automatischen Drucks (autodruck/autodruck-block.tsx), bei den Papier-Ausgaben. */
+  autodruck?: ReactNode;
   /** Leerer Bogen zum Ausfüllen mit der Hand — die Papier-Reserve (R3-A7). */
   onBlanko?: () => void;
   onGeloescht: () => void;
@@ -3325,6 +3327,7 @@ export function EinsatzDetail(props: {
             : "Noch kein Lageblatt aus diesem Einsatz."}
         </p>
       )}
+      {props.autodruck}
       {onWeitergeben && (
         <p className="hinweis einsatz-ausgaben-hinweis">
           {/* Ein Knopf für die ganze Sammel-PDF: „Sammel-PDF (alle Bögen)"

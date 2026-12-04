@@ -5,12 +5,16 @@
  * der Lagemonitor-Fensterweg ist seit Phase 2 aktiv (das Lagemonitor-Fenster
  * der App kommt mit der Sammlung).
  *
- * Der Renderer ist die unveränderte Web-App — kein Node-Zugriff, kein Preload.
+ * Der Renderer ist die unveränderte Web-App ohne Node-Zugriff. Einziges Preload
+ * ist die Druckbrücke (preload.cjs, neu im Meldekopf): Sie reicht zwei Aufrufe
+ * für den automatischen Druck durch, die unten geprüft werden.
  * Capacitor meldet hier istNativ() = false, daher greifen automatisch die
  * Web-Pfade (Download-Links statt Share-Sheet).
  */
 
-import { app, BrowserWindow, dialog, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 // electron-updater ist CommonJS — Default-Import und destrukturieren.
@@ -37,6 +41,7 @@ function fensterErstellen() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(hier, "preload.cjs"),
     },
   });
 
@@ -82,6 +87,62 @@ function fensterErstellen() {
 }
 
 /**
+ * Automatischer Druck (src/app/autodruck/): Der Renderer schickt ein fertiges
+ * PDF, der Hauptprozess druckt es ohne Rückfrage. Angenommen wird nur, was aus
+ * der eigenen App kommt (file:// bzw. der Dev-Server) und wie ein PDF beginnt.
+ *
+ * Gedruckt wird über ein unsichtbares Fenster mit der PDF-Anzeige von Chromium;
+ * dazu liegt das PDF kurz im Temp-Ordner des Systems und wird danach gelöscht
+ * (es enthält Namen der gemeldeten Kräfte).
+ */
+const DRUCK_MAX_BYTES = 40 * 1024 * 1024;
+/** Die PDF-Anzeige baut sich nach dem Laden erst auf; sofort gedruckt käme ein leeres Blatt. */
+const DRUCK_AUFBAU_MS = 1200;
+
+function eigenerAbsender(ereignis) {
+  const url = ereignis.senderFrame?.url ?? "";
+  return url !== "" && !istExtern(url);
+}
+
+function druckEinrichten() {
+  ipcMain.handle("autodruck:drucker", async (ereignis) => {
+    if (!eigenerAbsender(ereignis)) return [];
+    const liste = await ereignis.sender.getPrintersAsync();
+    return liste.map((d) => ({ name: d.name, anzeige: d.displayName || d.name, standard: d.isDefault === true }));
+  });
+
+  ipcMain.handle("autodruck:drucken", async (ereignis, daten, drucker) => {
+    if (!eigenerAbsender(ereignis)) return { ok: false, grund: "fremder Absender" };
+    if (!(daten instanceof Uint8Array) || daten.length < 5 || daten.length > DRUCK_MAX_BYTES) return { ok: false, grund: "kein druckbares PDF" };
+    if (Buffer.from(daten.subarray(0, 5)).toString("latin1") !== "%PDF-") return { ok: false, grund: "kein druckbares PDF" };
+    const geraet = typeof drucker === "string" && drucker ? drucker : undefined;
+
+    const datei = path.join(app.getPath("temp"), `meldekopf-druck-${randomUUID()}.pdf`);
+    let fenster = null;
+    try {
+      await fs.writeFile(datei, daten, { mode: 0o600 });
+      fenster = new BrowserWindow({
+        show: false,
+        webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+      });
+      await fenster.loadFile(datei);
+      await new Promise((weiter) => setTimeout(weiter, DRUCK_AUFBAU_MS));
+      const inhalt = fenster.webContents;
+      return await new Promise((antwort) => {
+        inhalt.print({ silent: true, ...(geraet ? { deviceName: geraet } : {}), margins: { marginType: "none" } }, (ok, grund) =>
+          antwort(ok ? { ok: true } : { ok: false, grund: grund || "" }),
+        );
+      });
+    } catch (fehler) {
+      return { ok: false, grund: fehler instanceof Error ? fehler.message : String(fehler) };
+    } finally {
+      fenster?.destroy();
+      await fs.rm(datei, { force: true }).catch(() => {});
+    }
+  });
+}
+
+/**
  * Auto-Update (wie S1-Control): beim Start gegen das neueste GitHub-Release
  * prüfen, Update im Hintergrund laden, dann Neustart anbieten. Wer "Später"
  * wählt, bekommt das Update beim nächsten Beenden automatisch installiert.
@@ -118,6 +179,7 @@ function updatesEinrichten() {
 }
 
 app.whenReady().then(() => {
+  druckEinrichten();
   fensterErstellen();
   updatesEinrichten();
   // macOS: Klick aufs Dock-Icon öffnet ein neues Fenster, wenn keins offen ist.

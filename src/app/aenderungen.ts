@@ -27,7 +27,7 @@ export interface Aenderung {
  */
 export const MONATE: Readonly<Record<string, string>> = {
   "2026-12":
-    "Die Kopplung findet das erste Gerät jetzt auch in WLANs, die den Namen verbergen, den der Browser statt der Adresse nennt.",
+    "Neue Einheiten lassen sich automatisch drucken: Für jede eintreffende Einheit kommt ihr Erfassungsbogen von selbst aus dem Drucker. Die Kopplung findet das erste Gerät jetzt auch in WLANs, die den Namen verbergen, den der Browser statt der Adresse nennt.",
   "2026-11":
     "Die Einsatz-Sammlung ist ganz aus dem Erfassungsbogen herübergekommen und liest auch dessen neue Bögen. Dazu die Tafel für den Fernseher im Führungsfahrzeug, Sammlungen nachträglich als Übung führen, Einzelpersonen wie Fachberater, orange und graue Zeichen für Gerät von Partnern, die Kopplung von bis zu fünf Telefonen an einen Rechner im lokalen Netz ohne Internet, eine Einsatzansicht für breite Bildschirme und ein Scanner, der neben den Bögen die Kennzeichen liest, um Fahrzeuge als rausgefahren oder zurück zu vermerken. Die Zuordnung zu Zügen entfällt.",
   "2026-10":
@@ -35,6 +35,13 @@ export const MONATE: Readonly<Record<string, string>> = {
 };
 
 export const AENDERUNGEN: readonly Aenderung[] = [
+  {
+    datum: "2026-12-04",
+    punkte: [
+      "Neu in der Einsatzansicht, bei den Papier-Ausgaben: „Neue Einheiten automatisch drucken“. Eingeschaltet, geht für jede Einheit, die ab dann neu eintrifft, ihr Erfassungsbogen einmal auf den Drucker, gleich ob sie gescannt, von Hand erfasst oder von einem gekoppelten Telefon gemeldet wurde. Die Desktop-App druckt ohne Rückfrage auf den gewählten Drucker; im Browser erscheint der Druckdialog, außer Chrome oder Edge ist mit „--kiosk-printing“ gestartet.",
+      "Automatischer Druck: Scheitert ein Druck, hält die App an, nennt den Grund und wie viele Bögen warten, und druckt auf „Erneut drucken“ weiter. Kommen mehr als zehn Einheiten auf einmal dazu, etwa aus einer eingelesenen Einsatz-Datei, fragt sie vorher.",
+    ],
+  },
   {
     datum: "2026-12-03",
     punkte: [

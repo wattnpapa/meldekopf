@@ -28,6 +28,7 @@ import { SeitenKopf } from "@bos/oberflaeche/seiten-kopf";
 import { START_ABSCHNITTE, type Teil } from "./start-inhalt";
 import { EinsatzListe, letzteMeldungText } from "./einsaetze-ui";
 import { einsaetzeLaden } from "./einsaetze-lesen";
+import { useAutodruck } from "./autodruck/anschluss";
 import { EinsatzAnsicht } from "./einsatz-ansicht";
 import { useAufnahme } from "./eingang/aufnahme";
 import { offlineFortschritt, offlineLangText, offlineText, offlineZeileOffen, useOfflineStand } from "./offline-bereit";
@@ -128,6 +129,8 @@ export function App() {
     letztenEinsatzMerken(id);
   };
   const einsaetzeNeuLaden = () => setEinsaetze(einsaetzeLaden());
+  // Automatischer Druck (autodruck/): bekommt jeden Stand der Sammlungen, gleich aus welcher Ansicht oder von welchem Gerät.
+  useAutodruck(einsaetze);
   // R14-S1: Ein nicht gespeicherter Auftrag wird beim Verlassen der Einsatzansicht gesichert (Browser-Zurück,
   // Startseite) — aber erst NACH dem letzten Laden der Liste. Die Karte zeigte beim nächsten Öffnen den alten Stand
   // („Text weg"), obwohl er im Speicher stand. Jeder Wechsel der offenen Ansicht liest die Sammlungen darum frisch ein;

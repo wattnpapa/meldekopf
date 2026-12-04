@@ -8,7 +8,7 @@ Bereitstellungsräume und kleine Führungsstellen im ELW.
 > **Stand:** 2026-11-11, Phasen 0 bis 6 umgesetzt (Phase 6: Rollenaudit, alle P0/P1 behoben), abgeglichen mit dem Erfassungsbogen `1d7ed5f` (Prüfrunden 10 bis 21, Schema 12):
 > Einsatz-Sammlungen anlegen und führen, Summen, Einheitenliste und -tabelle,
 > Abrücken, Aufteilen und Zusammenführen, Papierkorb, Fristen,
-> Lagemonitor (als Zeilen oder als Tafel), Ausgabe als Sammel-PDF, Lageblatt, CSV und Excel, Datensicherung
+> Lagemonitor (als Zeilen oder als Tafel), Ausgabe als Sammel-PDF, Lageblatt, CSV und Excel, automatischer Druck des Bogens jeder neu eintreffenden Einheit (seit 2026-12-04, abschaltbar, Vorgabe aus), Datensicherung
 > (auch die des Erfassungsbogens). Bögen kommen per Kamera, USB-Handscanner,
 > Foto, Datei, PDF mit QR-Code, Einsatz-Datei oder geteiltem Link herein; ein
 > Link fragt, in welche Sammlung der Bogen gehört, oder reicht ihn an den

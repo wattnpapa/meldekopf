@@ -1,0 +1,20 @@
+/* Automatischer Druck (autodruck-block.tsx): Schalter und Stand bei den Papier-Ausgaben der Einsatzansicht. */
+.autodruck {
+  margin: 0.75rem 0;
+}
+.autodruck > .hinweis {
+  margin: 0.25rem 0 0;
+}
+.autodruck-drucker {
+  display: block;
+  margin: 0.5rem 0 0;
+}
+.autodruck-drucker select {
+  max-width: 100%;
+}
+.autodruck-halt {
+  margin: 0.5rem 0 0;
+}
+.autodruck-halt p {
+  margin: 0 0 0.5rem;
+}

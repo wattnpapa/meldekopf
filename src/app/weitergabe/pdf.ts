@@ -171,6 +171,15 @@ export async function meldungPdfAnzeigen(m: MeldeEintrag, fenster: Window | null
 }
 
 /**
+ * Einzelbogen einer Meldung als PDF-Blob, für den automatischen Druck (autodruck/): derselbe Bogen wie in
+ * {@link meldungPdfAnzeigen}, samt Original-Signatur im QR-Code, aber ohne Download und ohne Fenster.
+ */
+export async function meldungPdfBlob(m: MeldeEintrag): Promise<Blob> {
+  const qr = await qrErzeugen(m.bogen, herkunftBytes(m));
+  return pdfMake.createPdf(kaestchenZeichnen(await einzelDokument(m.bogen, qr))).getBlob();
+}
+
+/**
  * `<Erzeugung>_eeb_<Einheit>_Stand_<Stand des Bogens>.pdf` — vorn der Zeitpunkt der Erzeugung wie bei allen anderen
  * Ausgaben (R20-G8), der Stand des Bogens dahinter, damit zwei Stände derselben Einheit unterscheidbar bleiben (R17-A2).
  */

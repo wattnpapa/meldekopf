@@ -54,6 +54,8 @@ import { torOeffnen, torSchliessen, useTorOffen } from "./tor/tor-zustand";
 
 // Die Tor-Liste (Tippsuche) lädt erst, wenn jemand sie öffnet: „Kennzeichen tippen…" im Scanner oder „Fahrzeuge am Tor…".
 const TorAnsicht = lazy(() => import("./tor/tor-ansicht"));
+// Schalter und Stand des automatischen Drucks: nachgeladen, damit das Startbündel sie nicht trägt.
+const AutodruckBlock = lazy(() => import("./autodruck/autodruck-block").then((m) => ({ default: m.AutodruckBlock })));
 
 export function EinsatzAnsicht({
   einsatz,
@@ -341,6 +343,7 @@ export function EinsatzAnsicht({
         onLageblatt={() => void lageblatt(einsatz)}
         onBlanko={() => void blankoVordruck()}
         ausgabeQuittung={ausgabeQuittung}
+        autodruck={<Suspense fallback={null}><AutodruckBlock /></Suspense>}
         onGeloescht={onGeloescht}
       />
       {torOffen && (
