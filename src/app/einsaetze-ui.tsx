@@ -3450,7 +3450,9 @@ export function EinsatzDetail(props: {
       </section>
       </div>
 
-      {/* Hinter den Export-Knöpfen, nicht mitten in deren Erklärung (Audit Runde 6, R6-K5). */}
+      {/* Hinter den Export-Knöpfen, nicht mitten in deren Erklärung (Audit Runde 6, R6-K5). Am Rechner stehen
+          Lagemonitor und Abschluss nebeneinander wie die beiden Ausgabe-Karten darüber. */}
+      <div className="unten-paar">
       <Suspense fallback={null}>
         <LagemonitorBlock einsatzId={einsatz.id} alleIds={einsaetzeLaden().map((x) => x.id)} />
       </Suspense>
@@ -3459,6 +3461,7 @@ export function EinsatzDetail(props: {
       <Suspense fallback={null}>
         <AbschlussBlock einsatz={einsatz} onGeaendert={onGeaendert} onQuittung={setAbschlussQuittung} />
       </Suspense>
+      </div>
 
       {/* Das Löschen gehört ans Ende des Inhalts, nicht in die feste Leiste am
           Daumen: Es ist die seltenste und folgenschwerste Handlung dieser

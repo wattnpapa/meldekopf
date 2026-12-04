@@ -1543,7 +1543,7 @@
        Block die Zeile; die automatische Platzierung legte ihn in die leere
        erste Zeile über Kopfzahlen und Liste, statt — wie R6-K5 will — hinter
        die Export-Knöpfe. Er bekommt Zeile 4, die Verwaltung rückt auf 5. */
-    main.einsatz-detail > .lm-block { grid-row: 4; }
+    main.einsatz-detail > .unten-paar { grid-row: 4; }
     /* Rollenaudit Runde 2 (U2): Dem Block „Übergabe und Abschluss" fehlte hier
        die Zeile. Die automatische Platzierung legte ihn in die leere erste
        Zeile; am Laptop standen Summe und Aufnahme-Knöpfe unter dem
@@ -4634,7 +4634,7 @@
       :root:root main.einsatz-detail > .einsatz-liste { grid-column: 1; }
       :root:root main.einsatz-detail > .einsatz-liste { grid-row: 3; margin-top: var(--r-3); }
       :root:root main.einsatz-detail > .ausgabe-block { grid-row: 4; }
-      :root:root main.einsatz-detail > .lm-block { grid-row: 5; }
+      :root:root main.einsatz-detail > .unten-paar { grid-row: 5; }
       :root:root main.einsatz-detail > .einsatz-abschluss { grid-row: 6; }
       :root:root main.einsatz-detail > .einsatz-verwalten { grid-row: 7; }
       /* Volle Bildschirmbreite: Kopf, Navigation und Seite geben die 84rem auf; die Liste nutzt, was der Bildschirm hergibt. */
@@ -4825,13 +4825,14 @@
     .ausgabe-block details.export-erklaerung { margin-top: var(--r-2); }
     .ausgabe-block details.export-erklaerung > summary { font-size: var(--t-xs); color: var(--text-2); text-decoration: underline; }
     .ausgabe-block details.export-erklaerung > p { margin: 0 0 var(--r-2); max-width: 60ch; }
-    details.lm-block.karte { margin-top: var(--r-4); margin-bottom: var(--r-4); }
+    .unten-paar { display: grid; gap: var(--r-4); margin-block: var(--r-4); align-items: start; }
+    .unten-paar > .karte, .unten-paar > details.lm-block.karte { margin: 0; }
     details.lm-block > summary h2 { display: inline; }
     details.lm-block > .hinweis { margin: var(--r-1) 0 0; }
-    .lm-felder { display: grid; gap: var(--r-3) var(--r-5); margin-top: var(--r-3); align-items: end; }
+    .lm-felder { display: grid; gap: var(--r-3) var(--r-5); margin-top: var(--r-3); align-items: start; }
     .lm-felder label, .lm-felder legend { font-weight: 600; }
     .lm-felder .lm-beginn { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-    .lm-felder .lm-beginn > label { flex: 1 1 12rem; }
+    .lm-felder .lm-beginn > label { flex: 1 1 9rem; min-width: 0; }
     .lm-felder .lm-ansicht-wahl { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--r-4); }
     .lm-block .lm-felder .lm-ansicht-wahl label { align-items: center; padding-block: 0; min-height: 44px; font-weight: 400; }
     .einsatz-abschluss > h2 { margin-bottom: var(--r-3); }
@@ -4848,14 +4849,15 @@
     .einsatz-verwalten > .hinweis { margin: 0; flex: 1 1 14rem; }
     .einsatz-verwalten > .entfernen { float: none; margin: 0; }
     @media (min-width: 40rem) {
-      div.abschluss-liste > p { grid-template-columns: 1.5rem 18rem minmax(0, 1fr); }
+      div.abschluss-liste > p { grid-template-columns: 1.5rem minmax(0, 17rem) minmax(0, 1fr); }
       div.abschluss-liste > p .abschluss-stand { grid-column: 3; }
     }
     @media (min-width: 56rem) {
       .ausgabe-block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ausgabe-block > .einsatzende-hinweis { grid-column: 1 / -1; }
       .ausgabe-block > .karte:only-of-type { grid-column: 1 / -1; }
-      .lm-felder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; }
+      .unten-paar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lm-felder { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
     }
     /* ===== Ende unterer Teil der Einsatzansicht ===== */
   </style>
