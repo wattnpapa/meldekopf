@@ -229,7 +229,6 @@ Funktionalität: Einsatz-Sammlung führen (Meldekopf)
     Dann sehe ich den Dialog "Ort der Einheit fehlt"
 
   Szenario: Nach dem Export lassen sich nur die seitdem neuen Bögen weitergeben
-    Dann sehe ich den Hinweis "Noch kein Export aus diesem Einsatz"
     Wenn ich auf "Übersicht als CSV" klicke und eine Datei erhalte
     Dann sehe ich den Hinweis "seitdem keine neuen Bögen"
     Wenn ich "Nur neue Bögen seit dem letzten Export" ankreuze

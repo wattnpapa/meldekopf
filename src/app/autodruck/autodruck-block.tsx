@@ -53,17 +53,9 @@ export function AutodruckBlock() {
       {speicherFehler && (
         <p className="fehler" role="alert">Die Einstellung ließ sich nicht speichern (Speicher voll oder gesperrt). Der automatische Druck bleibt aus.</p>
       )}
-      {!s.an && (
-        <p className="hinweis">
-          Für jede Einheit, die ab dem Einschalten neu eintrifft, wird ihr Erfassungsbogen einmal gedruckt
-          {s.weg === "still" ? ", ohne Rückfrage." : ". Der Browser fragt bei jedem Bogen nach dem Drucker."}
-        </p>
-      )}
+      {/* Aus: Der Name des Schalters sagt, was er tut. An, im Browser: der eine Unterschied, den man am Gerät merkt. */}
       {s.an && s.weg === "browser" && (
-        <p className="hinweis">
-          Der Browser zeigt bei jedem Bogen seinen Druckdialog. Ohne Rückfrage druckt die Desktop-App, oder Chrome und Edge,
-          wenn sie mit <code>--kiosk-printing</code> gestartet sind.
-        </p>
+        <p className="hinweis">Der Browser fragt bei jedem Bogen nach dem Drucker; die Desktop-App druckt ohne Rückfrage.</p>
       )}
       {s.an && s.weg === "still" && (
         <label className="autodruck-drucker">
@@ -105,8 +97,8 @@ export function AutodruckBlock() {
           {s.lauf === "druckt" && s.aktuell
             ? `Druckt: ${s.aktuell}${s.wartend > 1 ? ` · ${boegen(s.wartend - 1)}` : ""}`
             : s.zuletzt
-              ? `Zuletzt gedruckt: ${s.zuletzt.name}, ${exportZeitKurz(s.zuletzt.um)}. Ob Papier herauskam, sieht die App nicht.`
-              : "Eingeschaltet. Der nächste Bogen wird gedruckt, sobald eine Einheit neu eintrifft."}
+              ? `Zuletzt gedruckt: ${s.zuletzt.name}, ${exportZeitKurz(s.zuletzt.um)}`
+              : "Wartet auf die nächste Einheit."}
         </p>
       )}
     </div>

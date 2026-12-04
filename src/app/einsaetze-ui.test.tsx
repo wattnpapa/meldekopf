@@ -1063,14 +1063,20 @@ describe("Ausgabewege der Einsatzansicht", () => {
     expect(document.querySelector(".quittung-daumen")).toBeNull();
   });
 
-  it("sagt bei den Papier-Knöpfen, dass die PDFs hell bleiben (R5-L5)", () => {
+  it("ordnet die Ausgaben in zwei Karten mit Überschrift, ohne Erklärabsätze zwischen den Knöpfen", () => {
     buehne(["Wardenburg"], { onWeitergeben: vi.fn(), onLageblatt: vi.fn() });
-    expect(screen.getByText(/Die PDFs sind für Papier gedacht — hell, auch in der Ansicht „Nacht“/)).toBeDefined();
+    const block = document.querySelector(".ausgabe-block")!;
+    expect([...block.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["Übergeben und drucken", "Tabellen für den Stab"]);
+    // Ohne Lageblatt, ohne Nachtrag und ohne laufende Ausgabe steht in den Karten kein Hinweistext außerhalb des Aufklappers.
+    expect([...block.querySelectorAll(".hinweis")].filter((h) => !h.closest("details"))).toEqual([]);
+    expect(screen.getByRole("button", { name: "Übersicht als CSV" }).textContent).toContain("ohne Namen");
+    expect(screen.getByRole("button", { name: "Alle Daten als CSV" }).textContent).toContain("mit Namen und Rufnummern");
   });
 
   it("sagt, wann zuletzt ein Lageblatt entstand und was seitdem neu ist (R2-A3)", () => {
     buehne(["Wardenburg"], { onLageblatt: vi.fn() });
-    expect(document.querySelector(".lageblatt-stand")!.textContent).toBe("Noch kein Lageblatt aus diesem Einsatz.");
+    // Ohne Lageblatt keine Zeile: Das steht im Kopf und unter „Übergabe und Abschluss".
+    expect(document.querySelector(".lageblatt-stand")).toBeNull();
     cleanup();
     const angelegt = einsatzAnlegen("Lage", EinsatzArt.EINSATZ);
     meldungHinzufuegen(angelegt.id, bogenMitName("Wardenburg"));
@@ -1101,9 +1107,12 @@ describe("Nur neue Bögen seit dem letzten Export", () => {
     const nutzer = userEvent.setup();
     const { sammelPdf } = buehne(["Wardenburg", "Hatten"]);
 
-    expect(screen.getByText(/Noch kein Export aus diesem Einsatz/)).toBeDefined();
+    // Der Stand der Lieferungen steht erst da, wenn nach dem Nachtrag gefragt ist.
+    expect(screen.queryByText(/Noch kein Export aus diesem Einsatz/)).toBeNull();
     await nutzer.click(screen.getByRole("button", { name: "Sammel-PDF (alle Bögen)" }));
     expect(sammelPdf).toHaveBeenCalledWith("alle");
+    await nutzer.click(screen.getByRole("checkbox", { name: /Nur neue Bögen seit dem letzten Export/ }));
+    expect(screen.getByText(/Noch kein Export aus diesem Einsatz/)).toBeDefined();
   });
 
   it("zählt ab, was seit dem letzten Export dazukam, und reicht den Umfang weiter", async () => {

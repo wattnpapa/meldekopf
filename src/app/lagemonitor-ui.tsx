@@ -820,16 +820,13 @@ export function LagemonitorBlock({ einsatzId, alleIds }: { einsatzId: string; al
   return (
     // R19-M13, G8, S11: Am Telefon ein Aufklapper (der Block war 460 bis 650 px lang und stand zwischen Export und Übergabe); unter dem Block
     // bleibt ein Abstand zur Karte „Übergabe und Abschluss" (index.html).
-    <details className="lm-block" open={offenAnfang}>
-      <summary className="lm-block-titel"><strong>Lagemonitor für den Fernseher</strong></summary>
-      <p className="hinweis">
-        Zweites Fenster mit der Lage in großer Schrift, ohne Personennamen — auf den Fernseher ziehen (HDMI,
-        erweiterter Bildschirm). Es aktualisiert sich von selbst, solange es auf diesem Gerät läuft. In der ersten
-        Zeile steht der Funkrufname (wenn eingetragen), darunter der Name dieses Einsatzes.
-      </p>
-      <div className="vorlage-aktionen">
+    <details className="lm-block karte" open={offenAnfang}>
+      <summary className="lm-block-titel"><h2>Lagemonitor für den Fernseher</h2></summary>
+      <p className="hinweis">Zweites Fenster mit der Lage in großer Schrift, ohne Personennamen.</p>
+      {/* Drei Angaben nebeneinander, jede mit ihrem Namen; was sie am Fernseher bewirken, sieht man dort sofort. */}
+      <div className="lm-felder">
         <label>
-          Funkrufname (optional){" "}
+          Funkrufname (optional)
           <input
             type="text"
             value={funkruf}
@@ -840,41 +837,31 @@ export function LagemonitorBlock({ einsatzId, alleIds }: { einsatzId: string; al
             onChange={(e) => setzeFunkruf(e.target.value)}
           />
         </label>
+        <div className="lm-beginn">
+          <label>
+            Einsatzbeginn
+            <input
+              type="datetime-local"
+              value={beginn != null ? zuEingabeWert(beginn) : ""}
+              onChange={(e) => beginnGeaendert(e.target.value)}
+            />
+          </label>
+          <button type="button" onClick={() => void setzeJetzt()}>Jetzt</button>
+          {beginn != null && <button type="button" onClick={() => void entferneBeginn()}>Beginn entfernen</button>}
+        </div>
+        <fieldset className="lm-ansicht-wahl">
+          <legend>Darstellung am Fernseher</legend>
+          <label title="Die Lage in großen Zeilen untereinander, die Einheiten als Tabelle darunter.">
+            <input type="radio" name="lm-ansicht" checked={ansicht === "zeilen"} onChange={() => waehleAnsicht("zeilen")} />
+            {ANSICHT_NAME.zeilen}
+          </label>
+          <label title="Alle Einheiten mit taktischem Zeichen an festem Platz, nach Organisation geordnet; Stärke und Uhr groß für die Ferne.">
+            <input type="radio" name="lm-ansicht" checked={ansicht === "tafel"} onChange={() => waehleAnsicht("tafel")} />
+            {ANSICHT_NAME.tafel}
+          </label>
+        </fieldset>
       </div>
-      <fieldset className="lm-ansicht-wahl">
-        <legend>Darstellung am Fernseher</legend>
-        <label>
-          <input type="radio" name="lm-ansicht" checked={ansicht === "zeilen"} onChange={() => waehleAnsicht("zeilen")} />
-          <span>
-            <strong>{ANSICHT_NAME.zeilen}</strong>
-            <span className="hinweis">Die Lage in großen Zeilen untereinander, die Einheiten als Tabelle darunter.</span>
-          </span>
-        </label>
-        <label>
-          <input type="radio" name="lm-ansicht" checked={ansicht === "tafel"} onChange={() => waehleAnsicht("tafel")} />
-          <span>
-            <strong>{ANSICHT_NAME.tafel}</strong>
-            <span className="hinweis">Alle Einheiten mit taktischem Zeichen an festem Platz, nach Organisation geordnet; Stärke und Uhr groß für die Ferne.</span>
-          </span>
-        </label>
-      </fieldset>
-      <p className="hinweis lm-ansicht-hinweis">Die Wahl gilt für dieses Gerät. Ein offener Lagemonitor stellt sich sofort um; dort lässt sie sich auch ändern („Zeilen zeigen“, „Tafel zeigen“).</p>
-      {/* R12-N5: Zweck und Wirkung von Feld und Knöpfen stehen vor ihnen. */}
-      <p className="hinweis lm-beginn-erklaerung">
-        Der Fernseher zeigt die Dauer seit dem Einsatzbeginn („seit Beginn: 2 Stunden, 5 Minuten“). „Jetzt“ setzt den
-        Beginn auf die aktuelle Uhrzeit, „Beginn entfernen“ nimmt ihn zurück — der Einsatz selbst bleibt unverändert.
-      </p>
       <div className="vorlage-aktionen">
-        <label>
-          Einsatzbeginn{" "}
-          <input
-            type="datetime-local"
-            value={beginn != null ? zuEingabeWert(beginn) : ""}
-            onChange={(e) => beginnGeaendert(e.target.value)}
-          />
-        </label>{" "}
-        <button type="button" onClick={() => void setzeJetzt()}>Jetzt</button>{" "}
-        {beginn != null && <button type="button" onClick={() => void entferneBeginn()}>Beginn entfernen</button>}{" "}
         <button type="button" className="primaer" onClick={() => lagemonitorOeffnen(einsatzId)}>
           Lagemonitor öffnen
         </button>

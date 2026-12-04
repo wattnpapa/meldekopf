@@ -1711,7 +1711,6 @@
     details.bedarf-block > summary::-webkit-details-marker { display: none; }
     details.bedarf-block > summary::before { content: "▸"; margin-right: var(--r-2); color: var(--text-2); flex: none; }
     details.bedarf-block[open] > summary::before { content: "▾"; }
-    .einsatz-ausgaben-hinweis { flex-basis: 100%; margin: var(--r-1) 0 var(--r-2); }
     /* Umschalter Karten/Tabelle im Kartenkopf. Zwei aneinanderliegende
        Knöpfe statt einer Auswahlliste: es sind genau zwei Zustände, und der
        gewählte muss ohne Aufklappen sichtbar sein. */
@@ -4807,6 +4806,58 @@
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
       }
     }
+    /* ===== Unterer Teil der Einsatzansicht: Karten statt Textfolge ===== */
+    /* Ausgaben, Lagemonitor, Abschluss und Löschen sind je eine Karte mit Überschrift. Was ein Knopf tut, steht im Knopf;
+       Erklärungen stehen hinter „Was heißt das?" oder im Tooltip. Ab 56rem stehen die Karten paarweise nebeneinander. */
+    .ausgabe-block { display: grid; gap: var(--r-4); margin-top: var(--r-5); align-items: start; }
+    .ausgabe-block > .einsatzende-hinweis { margin: 0; }
+    .ausgabe-block > .karte { margin: 0; }
+    .ausgabe-block .karte > h2, .einsatz-abschluss > h2, .einsatz-verwalten > h2, details.lm-block > summary h2 {
+      margin: 0; padding: 0; border: none; font-size: var(--t-m, 1.125rem);
+    }
+    .ausgabe-block .vorlage-aktionen { margin-top: var(--r-3); margin-bottom: 0; align-items: stretch; }
+    .ausgabe-block .hinweis { margin: var(--r-2) 0 0; }
+    .ausgabe-block button.mit-zusatz { flex-direction: column; gap: 0; line-height: 1.25; }
+    .ausgabe-block button.mit-zusatz > .knopf-zusatz { display: block; font-size: var(--t-xs); font-weight: 400; }
+    .ausgabe-block button.mit-zusatz:not(.primaer) > .knopf-zusatz { color: var(--text-2); }
+    .ausgabe-block .autodruck { margin: var(--r-3) 0 0; padding-top: var(--r-3); border-top: var(--strich) solid var(--linie); }
+    .ausgabe-block .export-umfang { margin-top: var(--r-3); }
+    .ausgabe-block details.export-erklaerung { margin-top: var(--r-2); }
+    .ausgabe-block details.export-erklaerung > summary { font-size: var(--t-xs); color: var(--text-2); text-decoration: underline; }
+    .ausgabe-block details.export-erklaerung > p { margin: 0 0 var(--r-2); max-width: 60ch; }
+    details.lm-block.karte { margin-top: var(--r-4); margin-bottom: var(--r-4); }
+    details.lm-block > summary h2 { display: inline; }
+    details.lm-block > .hinweis { margin: var(--r-1) 0 0; }
+    .lm-felder { display: grid; gap: var(--r-3) var(--r-5); margin-top: var(--r-3); align-items: end; }
+    .lm-felder label, .lm-felder legend { font-weight: 600; }
+    .lm-felder .lm-beginn { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .lm-felder .lm-beginn > label { flex: 1 1 12rem; }
+    .lm-felder .lm-ansicht-wahl { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--r-4); }
+    .lm-block .lm-felder .lm-ansicht-wahl label { align-items: center; padding-block: 0; min-height: 44px; font-weight: 400; }
+    .einsatz-abschluss > h2 { margin-bottom: var(--r-3); }
+    div.abschluss-liste { gap: 0; margin: 0 0 var(--r-3); }
+    div.abschluss-liste > p {
+      display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--r-2);
+      padding: var(--r-2) 0; border-top: var(--strich) solid var(--linie);
+    }
+    div.abschluss-liste > p .abschluss-name { font-weight: 600; }
+    div.abschluss-liste > p .abschluss-stand { grid-column: 2; }
+    div.abschluss-liste > p:not(.offen) .abschluss-zeichen { color: var(--text); }
+    .einsatz-abschluss p.abschluss-uebergabe { padding-top: var(--r-2); border-top: var(--strich) solid var(--linie); }
+    .einsatz-verwalten { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r-2) var(--r-4); }
+    .einsatz-verwalten > .hinweis { margin: 0; flex: 1 1 14rem; }
+    .einsatz-verwalten > .entfernen { float: none; margin: 0; }
+    @media (min-width: 40rem) {
+      div.abschluss-liste > p { grid-template-columns: 1.5rem 18rem minmax(0, 1fr); }
+      div.abschluss-liste > p .abschluss-stand { grid-column: 3; }
+    }
+    @media (min-width: 56rem) {
+      .ausgabe-block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ausgabe-block > .einsatzende-hinweis { grid-column: 1 / -1; }
+      .ausgabe-block > .karte:only-of-type { grid-column: 1 / -1; }
+      .lm-felder { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; }
+    }
+    /* ===== Ende unterer Teil der Einsatzansicht ===== */
   </style>
 </head>
 <body>

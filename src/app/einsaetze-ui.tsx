@@ -3244,6 +3244,11 @@ export function EinsatzDetail(props: {
           auf. Der Sprung zwischen den Reihen muss größer sein als der zwischen
           den Knöpfen, sonst liest sich die Aufteilung als zufälliger Umbruch
           einer einzigen Reihe aus sieben gleichrangigen Knöpfen. */}
+      {/* Zwei Karten mit je einer Überschrift statt einer Folge aus Knöpfen, Kästchen und Erklärsätzen: Was ein Knopf
+          tut, steht im Knopf; mehr steht nur da, wenn es etwas zu melden gibt. */}
+      {(onWeitergeben || onLageblatt || onBlanko || props.autodruck) && (
+      <section className="karte ausgabe-karte" aria-labelledby="ausgabe-papier-titel">
+        <h2 id="ausgabe-papier-titel">Übergeben und drucken</h2>
       {(onWeitergeben || onLageblatt) && (
         <div className="vorlage-aktionen einsatz-weitergabe">
           {/* Der Weg, der immer geht — auch am Einsatzende, wenn alle abgerückt
@@ -3315,30 +3320,17 @@ export function EinsatzDetail(props: {
           {ausgabeQuittungSichtbar}
         </DaumenQuittung>
       )}
-      {/* Die PDFs sind weiß und bleiben es: auch in „Dunkel“ und „Nacht“ (R5-L5). Wer sie nachts auf
-          dem Telefon aufruft, wird nicht überrascht. */}
-      {(onWeitergeben || onLageblatt || onBlanko) && (
-        <p className="hinweis papier-hinweis">Die PDFs sind für Papier gedacht — hell, auch in der Ansicht „Nacht“.</p>
-      )}
-      {onLageblatt && (
-        <p className="hinweis lageblatt-stand" role="status">
-          {lageblattStand
-            ? `Lageblatt erstellt ${exportZeitKurz(lageblattStand.zeitpunkt)} · ${seitdemText(neueEintraege(einsatz.eintraege, lageblattStand).length, aenderungenSeit(einsatz.eintraege, lageblattStand, einsatz.art))}${lageblattVeraltet ? " — Aushang ist nicht mehr aktuell, neu drucken" : ""}`
-            : "Noch kein Lageblatt aus diesem Einsatz."}
+      {/* Nur wenn es ein Lageblatt gibt: „Noch kein Lageblatt" steht schon im Kopf und unter „Übergabe und Abschluss". */}
+      {onLageblatt && lageblattStand && (
+        <p className={`hinweis lageblatt-stand${lageblattVeraltet ? " warnung-text" : ""}`} role="status">
+          {`Lageblatt erstellt ${exportZeitKurz(lageblattStand.zeitpunkt)} · ${seitdemText(neueEintraege(einsatz.eintraege, lageblattStand).length, aenderungenSeit(einsatz.eintraege, lageblattStand, einsatz.art))}${lageblattVeraltet ? " — Aushang ist nicht mehr aktuell, neu drucken" : ""}`}
         </p>
       )}
       {props.autodruck}
-      {onWeitergeben && (
-        <p className="hinweis einsatz-ausgaben-hinweis">
-          {/* Ein Knopf für die ganze Sammel-PDF: „Sammel-PDF (alle Bögen)"
-              darunter erzeugte dieselbe Datei — zwei gleichwertige Knöpfe, und
-              welcher „für Papier" ist, stand nur hier (Audit Runde 2, R2-A3). */}
-          „Einsatz übergeben (PDF mit Daten)" erzeugt die Sammel-PDF mit allen Bögen (zum Drucken) und allen Meldungen,
-          Zeiten und Historie — auf dem nächsten Gerät über „Einsatz importieren…" einlesbar, auch wenn alle
-          abgerückt sind. Ein Nachtrag für den Stab (PDF, CSV): weiter unten „Nur neue Bögen seit dem letzten Export“
-          ankreuzen — erst dann erscheinen dort die Nachtrag-Knöpfe, je Format mit eigenem Bezugspunkt.
-        </p>
+      </section>
       )}
+      <section className="karte ausgabe-karte" aria-labelledby="ausgabe-stab-titel">
+        <h2 id="ausgabe-stab-titel">Tabellen für den Stab</h2>
       {/* Der Meldekopf liefert dem Stab nach: einmal am Abend alles, am Morgen
           nur, was seitdem dazukam. Das Kästchen schaltet alle vier Ausgabewege
           um; die Zeile sagt, wann zuletzt exportiert wurde und wie viel
@@ -3352,12 +3344,10 @@ export function EinsatzDetail(props: {
           />
           Nur neue Bögen seit dem letzten Export
         </label>
-        {/* Bezugspunkt ist das Erzeugen der Datei: Ob sie den Stab erreicht hat, weiß das Gerät nicht (R7-A3). */}
-        <span className="hinweis">Gerechnet ab dem Erzeugen der Datei, nicht ab der Ankunft beim Stab.</span>
         {/* Je Format ein eigener Bezugspunkt (R4-W2): Excel für die eigene
             Liste verbraucht den Nachtrag-PDF nicht, die Weitergabe an die
             Ablösung keines von beiden. Ohne Haken nur, was es gab. */}
-        {EXPORT_ZIELE.every((z) => !exportStaende[z]) ? (
+        {nurNeue && EXPORT_ZIELE.every((z) => !exportStaende[z]) ? (
           <span className="hinweis">
             {/* R19-S13: Nach der Weitergabe-Datei nicht „noch kein Export" (die Übergabe-Liste nennt sie als erzeugt). */}
             {weitergabeStand
@@ -3399,15 +3389,6 @@ export function EinsatzDetail(props: {
             </span>
           );
         })}
-        {/* Die Erklärung der Nachtrag-Logik liegt hinter einem Aufklapper statt vor den Knöpfen (R18-W8/K10). */}
-        <details className="export-erklaerung">
-          <summary>Was heißt das?</summary>
-          <p className="hinweis">
-            Ein Nachtrag enthält die Bögen und Änderungen seit dem letzten Export in diesem Format; der erste Nachtrag ist die ganze Lage.
-            Die Weitergabe-Datei geht an die Ablösung oder ins Archiv und verschiebt den Bezug zum Stab nicht. Ob eine Datei angekommen ist,
-            weiß das Gerät nicht.
-          </p>
-        </details>
       </div>
       <div className="vorlage-aktionen einsatz-ausgaben">
         {/* Die ganze Sammel-PDF liegt auf „Einsatz übergeben (PDF mit Daten)";
@@ -3433,11 +3414,13 @@ export function EinsatzDetail(props: {
             Übersicht beantwortet „wie stark ist die Lage?" (eine Zeile je
             Einheit, mit Summenzeile), der Detail-Export „wer und was genau ist
             da?" (jede Person, jedes Fahrzeug einzeln). */}
-        <button type="button" onClick={(e) => ausgabeTipp("csv", "Die Übersicht als CSV", () => onCsvExport(exportUmfang), e)} disabled={gesperrt("csv")} title="Eine Zeile je anwesender Einheit mit Stärke, Verpflegung, Unterbringung und Kraftstoff — plus Summenzeile. Für die Lagekarte.">
+        <button type="button" onClick={(e) => ausgabeTipp("csv", "Die Übersicht als CSV", () => onCsvExport(exportUmfang), e)} disabled={gesperrt("csv")} className="mit-zusatz" title="Eine Zeile je anwesender Einheit mit Stärke, Verpflegung, Unterbringung und Kraftstoff — plus Summenzeile. Für die Lagekarte.">
           {nachtragKnopf("Übersicht als CSV", "csv")}
+          <span className="knopf-zusatz" aria-hidden="true">Stärke und Bedarf, ohne Namen</span>
         </button>{" "}
-        <button type="button" onClick={(e) => ausgabeTipp("csv-detail", "Die CSV mit allen Daten", () => onCsvDetailExport(exportUmfang), e)} disabled={gesperrt("csv-detail")} title="Alle Daten aller gemeldeten Einheiten: je Einheit eine Zeile, dazu eine Zeile pro Person und pro Fahrzeug. Für Auswertung in Excel.">
+        <button type="button" onClick={(e) => ausgabeTipp("csv-detail", "Die CSV mit allen Daten", () => onCsvDetailExport(exportUmfang), e)} disabled={gesperrt("csv-detail")} className="mit-zusatz" title="Alle Daten aller gemeldeten Einheiten: je Einheit eine Zeile, dazu eine Zeile pro Person und pro Fahrzeug. Für Auswertung in Excel. Nur an Stellen weitergeben, die Personendaten sehen dürfen.">
           {nachtragKnopf("Alle Daten als CSV", "csv-detail")}
+          <span className="knopf-zusatz" aria-hidden="true">mit Namen und Rufnummern</span>
         </button>{" "}
         {/* Roh-JSON nur im Debug-Modus: fürs Publikum trägt die Sammel-PDF die
             Bögen als eingebettetes JSON — ein separater Export verwirrt nur. */}
@@ -3445,16 +3428,26 @@ export function EinsatzDetail(props: {
           <button type="button" onClick={onExport}>Als Datei exportieren (Debug)</button>
         )}
       </div>
-      {/* Was die zwei CSV-Dateien unterscheidet, steht unter den Knöpfen und nicht nur im Tooltip (R17-N9). */}
-      <p className="hinweis csv-erklaerung">
-        „Übersicht“: eine Zeile je Einheit mit Stärke und Bedarf, ohne Namen — für die Lage. „Alle Daten“: zusätzlich eine Zeile je Person
-        (mit Namen und Rufnummern) und je Fahrzeug — nur an Stellen weitergeben, die Personendaten sehen dürfen.
-      </p>
+      {/* Die Erklärung liegt hinter einem Aufklapper unter den Knöpfen (R18-W8/K10). Was die zwei Tabellen
+          unterscheidet, steht in den Knöpfen (R17-N9). */}
+      <details className="export-erklaerung">
+        <summary>Was heißt das?</summary>
+        <p className="hinweis">
+          „Übersicht“ hat eine Zeile je Einheit, „Alle Daten“ zusätzlich eine Zeile je Person und je Fahrzeug — nur an Stellen
+          weitergeben, die Personendaten sehen dürfen.
+        </p>
+        <p className="hinweis">
+          Ein Nachtrag enthält die Bögen und Änderungen seit dem letzten Export in diesem Format; der erste Nachtrag ist die ganze Lage.
+          Gerechnet wird ab dem Erzeugen der Datei: Ob sie angekommen ist, weiß das Gerät nicht. Die Weitergabe-Datei geht an die
+          Ablösung oder ins Archiv und verschiebt den Bezug zum Stab nicht.
+        </p>
+      </details>
       {sofort && arbeitet === null && !ausgabeQuittungSichtbar && (
         <p className="hinweis arbeitet-zeile ausgabe-quittung" role="status">
           {sofort}
         </p>
       )}
+      </section>
       </div>
 
       {/* Hinter den Export-Knöpfen, nicht mitten in deren Erklärung (Audit Runde 6, R6-K5). */}
@@ -3471,10 +3464,8 @@ export function EinsatzDetail(props: {
           Daumen: Es ist die seltenste und folgenschwerste Handlung dieser
           Ansicht. */}
       <section className="karte einsatz-verwalten">
-        <h2>Einsatz verwalten</h2>
-        <p className="hinweis">
-          Gelöschte Einsätze liegen 30 Tage im Papierkorb auf der Startseite und lassen sich von dort zurückholen.
-        </p>
+        <h2>Einsatz löschen</h2>
+        <p className="hinweis">Bleibt 30 Tage im Papierkorb auf der Startseite.</p>
         <button type="button" className="entfernen" onClick={loeschen}>Einsatz löschen…</button>
       </section>
 

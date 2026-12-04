@@ -141,12 +141,16 @@ export default function AbschlussBlock({ einsatz, onGeaendert, onQuittung }: { e
       <div className="abschluss-liste">
         {wege.map((w) => (
           <p key={w.name} className={w.getan ? "getan" : "offen"}>
-            <span aria-hidden="true">{w.getan ? "✓" : w.veraltet ? "⚠" : "○"}</span> {w.name}:{" "}
-            {w.zeit != null
-              ? `${w.name === "Datensicherung" ? "zuletzt gesichert" : w.fremd === "geraet" ? "vom anderen Gerät übernommen, hier nicht erzeugt" : w.fremd === "weitergabe" ? "ab der Weitergabe gerechnet, hier nicht erzeugt" : "erzeugt"} ${exportZeitKurz(w.zeit)}`
-              : "noch nicht"}
-            {w.veraltet ? ` — seitdem ${neueMeldungenText(w.neu)}, nicht mehr aktuell` : ""}
-            {w.name === "Datensicherung" && gesichert != null && sicherungStandText() ? ` · ${sicherungStandText()}` : ""}
+            {/* Zeichen, Name und Stand in festen Spalten: Die Stände stehen untereinander und lassen sich überfliegen. */}
+            <span className="abschluss-zeichen" aria-hidden="true">{w.getan ? "✓" : w.veraltet ? "⚠" : "○"}</span>{" "}
+            <span className="abschluss-name">{w.name}:</span>{" "}
+            <span className="abschluss-stand">
+              {w.zeit != null
+                ? `${w.name === "Datensicherung" ? "zuletzt gesichert" : w.fremd === "geraet" ? "vom anderen Gerät übernommen, hier nicht erzeugt" : w.fremd === "weitergabe" ? "ab der Weitergabe gerechnet, hier nicht erzeugt" : "erzeugt"} ${exportZeitKurz(w.zeit)}`
+                : "noch nicht"}
+              {w.veraltet ? ` — seitdem ${neueMeldungenText(w.neu)}, nicht mehr aktuell` : ""}
+              {w.name === "Datensicherung" && gesichert != null && sicherungStandText() ? ` · ${sicherungStandText()}` : ""}
+            </span>
           </p>
         ))}
       </div>
