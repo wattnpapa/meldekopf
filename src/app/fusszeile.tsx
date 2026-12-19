@@ -63,6 +63,14 @@ function Impressumsdialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElemen
       <p>E-Mail: <a href={`mailto:${KONTAKT}`}>{KONTAKT}</a></p>
       <p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</strong></p>
       <p>Johannes Rudolph</p>
+      <p><strong>Zum Angebot</strong></p>
+      <p>
+        Der Meldekopf ist ein unabhängiges Open-Source-Projekt von Johannes Rudolph
+        und steht unter der EUPL-1.2 kostenfrei zur Verfügung. Gewerbliche{" "}
+        <a href="./dienstleistungen.html">Dienstleistungen</a> rund um die Anwendung
+        werden gesondert vereinbart; die Nutzung der freien Software setzt keinen
+        Vertrag voraus.
+      </p>
     </Dialog>
   );
 }
@@ -175,6 +183,9 @@ export function Fusszeile() {
           <a href={ERFASSUNGSBOGEN_URL} target="_blank" rel="noopener noreferrer">Erfassungsbogen</a>
           <a href={`mailto:${KONTAKT}`}>Kontakt</a>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Open Source auf GitHub</a>
+          {/* Eigene Seite statt Dialog: Sie braucht eine Adresse, und in der
+              App steht davon nur dieser eine Verweis. */}
+          <a href="./dienstleistungen.html">Dienstleistungen</a>
           {/* Badge in reinem CSS statt Bild von shields.io: kein Fremd-Host in
               der CSP, und offline steht er genauso da. */}
           <a className="kaffee-badge" href={KAFFEE_URL} target="_blank" rel="noopener noreferrer">

@@ -48,6 +48,7 @@ const BASIS = BASIS_URL.replace(/\/$/, "");
 const SEITEN: Record<string, string> = {
   "": "1.0",
   "anleitung.html": "0.8",
+  "dienstleistungen.html": "0.5",
   "impressum.html": "0.3",
   "datenschutz.html": "0.3",
 };

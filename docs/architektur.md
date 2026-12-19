@@ -215,7 +215,7 @@ flowchart LR
 | Electron-Hülle | Fenster, Auto-Update, Berechtigungen, Lagemonitor-Fenster; seit 2026-12-04 die Druckbrücke für den automatischen Druck (stiller Druck eines PDFs auf einen gewählten Drucker). | `electron/main.js`, `electron/preload.cjs` |
 | Automatischer Druck | Erkennt neu eingetroffene Einheiten am Stand der Sammlungen, erzeugt den Einzelbogen und gibt ihn über die Hülle auf den Drucker (Electron: Druckbrücke; Browser: unsichtbarer PDF-Rahmen). Lädt erst, wenn eingeschaltet oder der Schalter sichtbar wird. | `src/app/autodruck/` |
 | Capacitor-Hülle | Android-Projekt; iOS folgt. | `android/`, `capacitor.config.json` |
-| Statische Seiten | Anleitung, Datenschutz, Impressum; weniger als beim Erfassungsbogen (keine Organisations-Landingpages). | `public/` (Auswahl) |
+| Statische Seiten | Anleitung, Datenschutz, Impressum, Dienstleistungen; weniger als beim Erfassungsbogen (keine Organisations-Landingpages). | `public/` (Auswahl) |
 
 ### 5.2 Web-App (Level 2)
 

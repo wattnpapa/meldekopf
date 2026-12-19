@@ -36,6 +36,13 @@ export const MONATE: Readonly<Record<string, string>> = {
 
 export const AENDERUNGEN: readonly Aenderung[] = [
   {
+    datum: "2026-12-19",
+    punkte: [
+      "Neu ist die Seite „Dienstleistungen“, erreichbar über die Fußzeile unter „Projekt“: Behörden, Organisationen und Unternehmen können Einführung, Pflege, Weiterentwicklung und Schulung gesondert beauftragen. Die App selbst bleibt kostenlos und freie Software; wer sie nutzt, braucht dafür keinen Vertrag.",
+      "Impressum und Datenschutzerklärung nennen das Angebot nicht mehr „privat, nicht gewerblich“ und sagen, was mit einer E-Mail an den Entwickler geschieht.",
+    ],
+  },
+  {
     datum: "2026-12-04",
     punkte: [
       "Die Einsatzansicht ist unter der Einheitenliste aufgeräumt: Statt einer Folge aus Knöpfen, Kästchen und Erklärsätzen stehen dort vier Karten mit Überschrift, „Übergeben und drucken“, „Tabellen für den Stab“, „Lagemonitor für den Fernseher“ und „Übergabe und Abschluss“. Was ein Knopf tut, steht im Knopf, die beiden Tabellen nennen dort, ob Namen enthalten sind. Die Erklärung zum Nachtrag liegt hinter „Was heißt das?“, der Stand der Lieferungen an den Stab erscheint erst mit dem Kästchen „Nur neue Bögen seit dem letzten Export“. Unter „Übergabe und Abschluss“ stehen die Stände in einer Spalte untereinander. Am Rechner stehen die Karten paarweise nebeneinander.",

@@ -132,6 +132,22 @@ text werden aus `src/app/kopfnav.ts` und `src/app/start-inhalt.ts` erzeugt
 (`npm run kopfnav`, `npm run start-inhalt`), die Tests schlagen an, wenn
 `index.html` veraltet ist.
 
+## Kommerzielle Dienstleistungen
+
+Die Software steht unter der EUPL-1.2 und darf im Rahmen dieser Lizenz frei genutzt,
+verändert und weitergegeben werden. Unabhängig davon bietet Johannes Rudolph Behörden,
+Organisationen und Unternehmen gewerbliche Dienstleistungen rund um die Anwendung an:
+Einführung und Beratung, Softwarepflege, individuelle Weiterentwicklung, Schulung,
+Bereitstellung und Dokumentation. Sie werden einzeln vereinbart und ändern nichts an den
+Rechten aus der Lizenz. Die Nutzung der frei verfügbaren Software setzt keinen
+Dienstleistungsvertrag voraus.
+
+Einzelheiten und Kontakt: [meldekopf.erfassungsbogen.app/dienstleistungen.html](https://meldekopf.erfassungsbogen.app/dienstleistungen.html)
+
+Davon zu trennen ist die freiwillige Unterstützung über
+[Buy Me a Coffee](https://buymeacoffee.com/wattnpapa): Sie ist eine Zuwendung ohne
+Gegenleistung und begründet keinen Anspruch auf Unterstützung oder Fristen.
+
 ## Lizenz
 
 [EUPL-1.2](LICENSE). Die taktischen Zeichen aus `@bos/taktische-zeichen`
